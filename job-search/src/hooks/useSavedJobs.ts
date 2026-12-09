@@ -1,9 +1,15 @@
+'use client'
+
 import { useCallback, useMemo, useState } from 'react'
 import { savedJobsStorage, type StorageRepository } from '@/services/storage'
 import type { Job } from '@/types/job'
 
 export function useSavedJobs(storage: StorageRepository<Job[]> = savedJobsStorage) {
-  const [savedJobs, setSavedJobs] = useState<Job[]>(() => storage.read())
+  const [savedJobs, setSavedJobs] = useState<Job[]>([])
+
+  const hydrateSavedJobs = useCallback(() => {
+    setSavedJobs(storage.read())
+  }, [storage])
 
   const savedIds = useMemo(() => savedJobs.map((job) => job.id), [savedJobs])
 
@@ -18,5 +24,5 @@ export function useSavedJobs(storage: StorageRepository<Job[]> = savedJobsStorag
     })
   }, [storage])
 
-  return { savedJobs, savedIds, toggleSave }
+  return { savedJobs, savedIds, hydrateSavedJobs, toggleSave }
 }

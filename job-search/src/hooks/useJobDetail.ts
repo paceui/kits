@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import { jobGateway, type JobGateway } from '@/services/jobApi'
 import type { Job } from '@/types/job'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useState } from 'react'
 import { draftFromProfile, type SearchDraft } from '@/lib/search'
 import { jobGateway, type JobGateway } from '@/services/jobApi'
@@ -9,11 +11,16 @@ export function useJobSearch(
   gateway: JobGateway = jobGateway,
   storage: StorageRepository<Job[]> = jobsStorage,
 ) {
-  const [jobs, setJobs] = useState<Job[]>(() => storage.read())
+  const [jobs, setJobs] = useState<Job[]>([])
   const [draft, setDraft] = useState<SearchDraft>(() => draftFromProfile(initialProfile))
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState('')
   const [warnings, setWarnings] = useState<string[]>([])
+
+  const hydrateJobs = useCallback((profile: Profile) => {
+    setJobs(storage.read())
+    setDraft(draftFromProfile(profile))
+  }, [storage])
 
   const patchDraft = useCallback((patch: Partial<SearchDraft>) => {
     setDraft((current) => ({ ...current, ...patch }))
@@ -64,6 +71,7 @@ export function useJobSearch(
     searching,
     searchError,
     warnings,
+    hydrateJobs,
     patchDraft,
     syncDraft,
     clearError,

@@ -99,7 +99,7 @@ html body[data-scroll-locked] {
 
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 
-/* Single top bar: Kit (left) · Monid.ai CTA (right) */
+/* Single top bar: Job Finder (left) · Monid.ai CTA (right) */
 .app-header {
   position: sticky;
   top: 0;

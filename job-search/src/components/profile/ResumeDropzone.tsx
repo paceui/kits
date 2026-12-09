@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, useState, type DragEvent } from 'react'
 import { FileText, Loader2, UploadCloud } from '@/components/icons'
 import { Button } from '@/components/ui/button'
@@ -77,7 +79,7 @@ export function ResumeDropzone({ uploading, onFile, onValidationError }: ResumeD
           </span>
           <div className="dropzone-copy">
             <strong>{uploading ? 'Parsing PDF…' : 'Drop resume PDF here'}</strong>
-            <span>{uploading ? 'Extracting text locally.' : 'PDF up to 15 MB — parsed locally'}</span>
+            <span>{uploading ? 'Extracting text locally.' : 'PDF up to 15 MB, parsed locally'}</span>
           </div>
           {!uploading && (
             <Button type="button" variant="outline" size="sm" tabIndex={-1}>

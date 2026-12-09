@@ -1,14 +1,17 @@
-import { useState, type MouseEvent } from 'react'
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
 import { Bookmark, Menu, Search, UserRound } from '@/components/icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { isPlainLeftClick, type PageRoute } from '@/lib/router'
+import type { PageRoute } from '@/lib/routes'
 
 type SideMenuProps = {
   route: PageRoute
   savedCount: number
-  onNavigate: (next: PageRoute) => void
+  onBeforeNavigate: (next: PageRoute) => void
 }
 
 const NAV_ITEMS: ReadonlyArray<{ href: PageRoute; label: string; icon: typeof UserRound }> = [
@@ -17,14 +20,8 @@ const NAV_ITEMS: ReadonlyArray<{ href: PageRoute; label: string; icon: typeof Us
   { href: '/saved', label: 'Saved', icon: Bookmark },
 ]
 
-export function SideMenu({ route, savedCount, onNavigate }: SideMenuProps) {
+export function SideMenu({ route, savedCount, onBeforeNavigate }: SideMenuProps) {
   const [menuOpen, setMenuOpen] = useState(true)
-
-  function handleLinkClick(event: MouseEvent<HTMLAnchorElement>, href: PageRoute) {
-    if (!isPlainLeftClick(event)) return
-    event.preventDefault()
-    onNavigate(href)
-  }
 
   return (
     <aside className="side-menu-anchor" aria-label="Workspace navigation">
@@ -54,10 +51,10 @@ export function SideMenu({ route, savedCount, onNavigate }: SideMenuProps) {
                   variant="ghost"
                   className={`side-menu-item justify-start h-9 px-2.5 ${active ? 'active' : ''}`}
                 >
-                  <a
+                  <Link
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    onClick={(event) => handleLinkClick(event, item.href)}
+                    onClick={() => onBeforeNavigate(item.href)}
                   >
                     <Icon size={15} />
                     <span>{item.label}</span>
@@ -66,7 +63,7 @@ export function SideMenu({ route, savedCount, onNavigate }: SideMenuProps) {
                         {savedCount}
                       </Badge>
                     )}
-                  </a>
+                  </Link>
                 </Button>
               )
             })}

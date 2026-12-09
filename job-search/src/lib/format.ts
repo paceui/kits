@@ -48,7 +48,7 @@ export function postedLabel(value: string | null): string {
 }
 
 export function formatMoney(value: number | null, currency = 'USD'): string {
-  if (value === null || !Number.isFinite(value)) return '—'
+  if (value === null || !Number.isFinite(value)) return '-'
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,

@@ -47,3 +47,4 @@ Use these rules to keep Devkits projects visually consistent. Apply them to prod
 - Never show API keys, API setup forms, connection modals, or raw external API endpoints/URLs in the browser UI.
 - Developers configure API keys and integrations directly in code or local environment files (`.env` / `.env.local`); do not render browser inputs or controls to enter, view, or manage API credentials.
 - Deliver a ready-to-use product interface. Do not fill the tool with tutorials, documentation, onboarding explanations, or other informational filler; show only the concise labels, guidance, and feedback needed to complete the user's task. Keep installation and setup instructions in the project README.
+- **Never use em-dashes (`\u2014`)** anywhere in UI copy, page titles, labels, comments, code strings, or documentation. Use `-`, `,`, `:`, or parentheses instead.

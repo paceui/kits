@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowUpRight, Bookmark, Loader2, MapPin } from '@/components/icons'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

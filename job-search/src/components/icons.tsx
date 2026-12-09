@@ -26,6 +26,7 @@ import {
   HardDriveIcon,
   HelpCircleIcon,
   InformationCircleIcon,
+  Layers01Icon,
   Link01Icon,
   Loading03Icon,
   Location01Icon,
@@ -79,6 +80,7 @@ export const Database = fromFreeIcon(DatabaseIcon)
 export const FileText = fromFreeIcon(File01Icon)
 export const GraduationCap = fromFreeIcon(Mortarboard01Icon)
 export const HardDrive = fromFreeIcon(HardDriveIcon)
+export const Layers = fromFreeIcon(Layers01Icon)
 export const Link2 = fromFreeIcon(Link01Icon)
 export const Loader2 = fromFreeIcon(Loading03Icon)
 export const Mail = fromFreeIcon(Mail01Icon)

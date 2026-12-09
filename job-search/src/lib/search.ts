@@ -29,8 +29,8 @@ export function draftFromProfile(profile: Profile): SearchDraft {
 function cleanQuery(value: string): string {
   const head = value.split(/[|•·]/)[0] ?? ''
   return head
-    .replace(/\s+at\s+[^,–—-]+$/i, '')
-    .replace(/\s*[–—-]\s*(seeking|open to|available).*$/i, '')
+    .replace(/\s+at\s+[^,\u2013\u2014-]+$/i, '')
+    .replace(/\s*[\u2013\u2014-]\s*(seeking|open to|available).*$/i, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120)

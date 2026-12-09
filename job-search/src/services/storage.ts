@@ -12,6 +12,7 @@ export function createLocalStorageRepository<T>(
 ): StorageRepository<T> {
   return {
     read(): T {
+      if (typeof window === 'undefined') return sanitize(null)
       try {
         const raw = window.localStorage.getItem(key)
         if (!raw) return sanitize(null)
@@ -21,6 +22,7 @@ export function createLocalStorageRepository<T>(
       }
     },
     write(value: T): boolean {
+      if (typeof window === 'undefined') return false
       try {
         window.localStorage.setItem(key, JSON.stringify(value))
         return true
@@ -40,16 +42,16 @@ function sanitizeJobList(raw: unknown, maxItems?: number): Job[] {
 }
 
 export const profileStorage: StorageRepository<Profile> = createLocalStorageRepository<Profile>(
-  'orbit.profile.v3',
+  'job-finder.profile.v3',
   (raw) => normalizeProfile(raw as Partial<Profile> | null | undefined),
 )
 
 export const savedJobsStorage: StorageRepository<Job[]> = createLocalStorageRepository<Job[]>(
-  'orbit.saved.v3',
+  'job-finder.saved.v3',
   (raw) => sanitizeJobList(raw),
 )
 
 export const jobsStorage: StorageRepository<Job[]> = {
-  read: () => createLocalStorageRepository<Job[]>('orbit.jobs.v3', (raw) => sanitizeJobList(raw, 200)).read(),
-  write: (jobs: Job[]) => createLocalStorageRepository<Job[]>('orbit.jobs.v3', (raw) => sanitizeJobList(raw, 200)).write(jobs.slice(0, 200)),
+  read: () => createLocalStorageRepository<Job[]>('job-finder.jobs.v3', (raw) => sanitizeJobList(raw, 200)).read(),
+  write: (jobs: Job[]) => createLocalStorageRepository<Job[]>('job-finder.jobs.v3', (raw) => sanitizeJobList(raw, 200)).write(jobs.slice(0, 200)),
 }

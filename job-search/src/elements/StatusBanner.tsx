@@ -1,3 +1,5 @@
+'use client'
+
 import { AlertCircle, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 

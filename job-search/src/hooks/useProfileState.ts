@@ -1,5 +1,7 @@
+'use client'
+
 import { useCallback, useEffect, useState } from 'react'
-import { normalizeProfile } from '@/lib/profile'
+import { emptyProfile, normalizeProfile } from '@/lib/profile'
 import { jobGateway, type JobGateway } from '@/services/jobApi'
 import { profileStorage, type StorageRepository } from '@/services/storage'
 import type { Profile } from '@/types/job'
@@ -8,7 +10,7 @@ export function useProfileState(
   gateway: JobGateway = jobGateway,
   storage: StorageRepository<Profile> = profileStorage,
 ) {
-  const [profile, setProfile] = useState<Profile>(() => storage.read())
+  const [profile, setProfile] = useState<Profile>(() => emptyProfile())
   const [saved, setSaved] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
@@ -19,6 +21,12 @@ export function useProfileState(
     const timer = window.setTimeout(() => setSaved(false), 1600)
     return () => window.clearTimeout(timer)
   }, [saved])
+
+  const hydrateProfile = useCallback((): Profile => {
+    const stored = storage.read()
+    setProfile(stored)
+    return stored
+  }, [storage])
 
   const applyProfile = useCallback((next: Profile) => {
     setProfile(next)
@@ -63,6 +71,7 @@ export function useProfileState(
     uploading,
     uploadError,
     parseWarning,
+    hydrateProfile,
     patchProfile,
     setSkills,
     uploadResume,

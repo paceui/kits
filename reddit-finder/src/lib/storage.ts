@@ -1,9 +1,8 @@
 import type { RedditPost, SavedTopic, SearchFilters, SearchMeta } from '@/types/reddit'
 
-const SAVED_POSTS_KEY = 'threadline.savedPosts.v1'
-const SAVED_TOPICS_KEY = 'threadline.savedTopics.v1'
-const LAST_SEARCH_KEY = 'threadline.lastSearch.v1'
-const DEMO_KEY = 'threadline.demo.v1'
+const SAVED_POSTS_KEY = 'redditFinder.savedPosts.v1'
+const SAVED_TOPICS_KEY = 'redditFinder.savedTopics.v1'
+const LAST_SEARCH_KEY = 'redditFinder.lastSearch.v1'
 
 export type LastSearch = {
   filters: SearchFilters
@@ -12,6 +11,7 @@ export type LastSearch = {
 }
 
 function readJson<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback
   try {
     const raw = window.localStorage.getItem(key)
     if (!raw) return fallback
@@ -22,6 +22,7 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function writeJson(key: string, value: unknown): void {
+  if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(key, JSON.stringify(value))
   } catch {
@@ -31,7 +32,7 @@ function writeJson(key: string, value: unknown): void {
 
 export function readSavedPosts(): RedditPost[] {
   const value = readJson<RedditPost[]>(SAVED_POSTS_KEY, [])
-  return Array.isArray(value) ? value : []
+  return Array.isArray(value) ? value.filter((post) => post && post.source !== 'sample') : []
 }
 
 export function writeSavedPosts(posts: RedditPost[]): void {
@@ -50,25 +51,12 @@ export function writeSavedTopics(topics: SavedTopic[]): void {
 export function readLastSearch(): LastSearch | null {
   const value = readJson<LastSearch | null>(LAST_SEARCH_KEY, null)
   if (!value || !Array.isArray(value.posts) || !value.filters) return null
-  return value
+  if (value.meta?.source === 'sample') return null
+  const posts = value.posts.filter((post) => post && post.source !== 'sample')
+  if (posts.length === 0 && value.posts.length > 0) return null
+  return { ...value, posts }
 }
 
 export function writeLastSearch(value: LastSearch): void {
   writeJson(LAST_SEARCH_KEY, value)
-}
-
-export function readDemoMode(): boolean {
-  try {
-    return window.localStorage.getItem(DEMO_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export function writeDemoMode(value: boolean): void {
-  try {
-    window.localStorage.setItem(DEMO_KEY, value ? '1' : '0')
-  } catch {
-    /* optional */
-  }
 }

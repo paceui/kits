@@ -33,11 +33,13 @@ import {
   HelpCircleIcon,
   InformationCircleIcon,
   Key01Icon,
+  Layers01Icon,
   LayoutGridIcon,
   Link01Icon,
   Loading03Icon,
   LockIcon,
   MagicWand01Icon,
+  Menu02Icon,
   MessageMultiple01Icon,
   MoreHorizontalIcon,
   PlusSignIcon,
@@ -97,10 +99,12 @@ export const Globe = fromFreeIcon(GlobeIcon)
 export const HelpCircle = fromFreeIcon(HelpCircleIcon)
 export const InformationCircle = fromFreeIcon(InformationCircleIcon)
 export const Key = fromFreeIcon(Key01Icon)
+export const Layers = fromFreeIcon(Layers01Icon)
 export const LayoutGrid = fromFreeIcon(LayoutGridIcon)
 export const Link = fromFreeIcon(Link01Icon)
 export const Lock = fromFreeIcon(LockIcon)
 export const MagicWand = fromFreeIcon(MagicWand01Icon)
+export const Menu = fromFreeIcon(Menu02Icon)
 export const MessageMultiple = fromFreeIcon(MessageMultiple01Icon)
 export const MoreHorizontal = fromFreeIcon(MoreHorizontalIcon)
 export const PlusSign = fromFreeIcon(PlusSignIcon)

@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { EmptyStateCard } from '@/elements/EmptyStateCard'

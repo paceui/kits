@@ -1,14 +1,24 @@
-import type { FormEvent } from 'react'
+'use client'
+
+import type { KeyboardEvent } from 'react'
 import type { SearchFilters, SortOption, TimeOption } from '@/types/reddit'
-import { Loader2Icon, Search } from '@/components/icons'
+import { Loader2Icon, Search, X } from '@/components/icons'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 type SearchPanelProps = {
   filters: SearchFilters
+  searching: boolean
   onChange: (patch: Partial<SearchFilters>) => void
   onSubmit: () => void
-  searching: boolean
-  demoMode: boolean
-  showSuggestions: boolean
 }
 
 const sorts: Array<{ value: SortOption; label: string }> = [
@@ -28,98 +38,91 @@ const times: Array<{ value: TimeOption; label: string }> = [
   { value: 'all', label: 'All time' },
 ]
 
-const suggestions = ['claude code', 'local-first apps', 'indie hacking', 'design systems', 'ai agents']
-
 export function SearchPanel({
   filters,
+  searching,
   onChange,
   onSubmit,
-  searching,
-  demoMode,
-  showSuggestions,
 }: SearchPanelProps) {
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    onSubmit()
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') onSubmit()
   }
 
   return (
-    <form className="search-card" onSubmit={handleSubmit}>
-      <div className="search-row">
-        <label className="field topic-field">
-          <span className="field-label"><Search size={11} /> Topic or question</span>
-          <input
+    <Card className="mb-3.5 py-2.5">
+      <CardContent className="search-panel-grid px-3">
+        <div className="relative flex items-center">
+          <Search size={16} className="pointer-events-none absolute left-3 text-muted-foreground" />
+          <Input
+            className="pl-9 pr-9"
             value={filters.topic}
             onChange={(event) => onChange({ topic: event.target.value })}
-            placeholder="e.g. local-first AI tools"
+            onKeyDown={handleKeyDown}
+            placeholder="Topic or question"
             autoComplete="off"
-            aria-label="Topic or question"
+            aria-label="Search topic"
           />
-        </label>
-
-        <label className="field sub-field">
-          <span className="field-label">Subreddit</span>
-          <input
-            value={filters.subreddit}
-            onChange={(event) => onChange({ subreddit: event.target.value })}
-            placeholder="optional, e.g. SideProject"
-            autoComplete="off"
-            aria-label="Subreddit"
-          />
-        </label>
-
-        <label className="field select-field">
-          <span className="field-label">Sort</span>
-          <select
-            value={filters.sort}
-            onChange={(event) => onChange({ sort: event.target.value as SortOption })}
-            aria-label="Sort results"
-          >
-            {sorts.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field select-field">
-          <span className="field-label">Window</span>
-          <select
-            value={filters.time}
-            onChange={(event) => onChange({ time: event.target.value as TimeOption })}
-            aria-label="Time window"
-          >
-            {times.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
-        </label>
-
-        <button className="search-button" type="submit" disabled={searching || !filters.topic.trim()}>
-          {searching ? <Loader2Icon size={14} className="spin" /> : <Search size={14} />}
-          {searching ? 'Searching' : 'Find posts'}
-        </button>
-      </div>
-
-      <div className="search-hint">
-        <span>{demoMode ? 'Preview mode returns sample threads.' : 'Searches public Reddit posts.'}</span>
-        <kbd>Enter</kbd>
-      </div>
-
-      {showSuggestions && (
-        <div className="suggestions" aria-label="Suggested topics">
-          <span>Try</span>
-          {suggestions.map((suggestion) => (
-            <button
-              key={suggestion}
+          {filters.topic && (
+            <Button
               type="button"
-              className="suggestion-chip"
-              onClick={() => onChange({ topic: suggestion })}
+              variant="ghost"
+              size="icon-xs"
+              className="absolute right-2 text-muted-foreground"
+              onClick={() => onChange({ topic: '' })}
+              aria-label="Clear topic"
             >
-              {suggestion}
-            </button>
-          ))}
+              <X size={14} />
+            </Button>
+          )}
         </div>
-      )}
-    </form>
+
+        <Input
+          value={filters.subreddit}
+          onChange={(event) => onChange({ subreddit: event.target.value })}
+          onKeyDown={handleKeyDown}
+          placeholder="Subreddit"
+          autoComplete="off"
+          aria-label="Search subreddit"
+        />
+
+        <Select
+          value={filters.sort}
+          onValueChange={(value) => onChange({ sort: value as SortOption })}
+        >
+          <SelectTrigger className="w-full" aria-label="Sort results">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sorts.map((option) => (
+              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={filters.time}
+          onValueChange={(value) => onChange({ time: value as TimeOption })}
+        >
+          <SelectTrigger className="w-full" aria-label="Time window">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {times.map((option) => (
+              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Button
+          type="button"
+          className="search-submit-btn"
+          onClick={onSubmit}
+          disabled={searching || !filters.topic.trim()}
+        >
+          {searching ? <Loader2Icon size={15} className="spin" /> : <Search size={15} />}
+          {searching ? 'Searching…' : 'Find posts'}
+        </Button>
+        </CardContent>
+    </Card>
   )
 }

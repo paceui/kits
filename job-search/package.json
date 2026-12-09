@@ -4,19 +4,21 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node server/index.ts",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
+    "@tailwindcss/postcss": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "express": "^5.3.0",
     "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
     "pdf-parse": "^2.4.5",
     "radix-ui": "^1.8.4",
     "react": "^19.0.0",
@@ -25,14 +27,10 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
-    "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.0",
-    "typescript": "~5.7.2",
-    "vite": "^6.0.5"
+    "typescript": "~5.7.2"
   }
 }

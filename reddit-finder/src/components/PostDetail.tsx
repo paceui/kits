@@ -1,3 +1,5 @@
+'use client'
+
 import { toast } from 'sonner'
 import type { RedditComment, RedditPost } from '@/types/reddit'
 import {
@@ -10,6 +12,11 @@ import {
   Shield,
   Sparkles,
 } from '@/components/icons'
+import { MarkdownContent } from '@/components/MarkdownContent'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 import { compactNumber, readingTime, relativeTime, truncate } from '@/lib/format'
 
 type PostDetailProps = {
@@ -20,7 +27,6 @@ type PostDetailProps = {
   commentsLoading: boolean
   commentsError: string
   onLoadComments: () => void
-  demoMode: boolean
 }
 
 export function PostDetail({
@@ -31,22 +37,23 @@ export function PostDetail({
   commentsLoading,
   commentsError,
   onLoadComments,
-  demoMode,
 }: PostDetailProps) {
   if (!post) {
     return (
-      <aside className="detail" aria-label="Thread detail">
-        <div className="detail-empty">
+      <Card className="detail-panel border-dashed py-10" aria-label="Thread detail">
+        <CardContent className="flex flex-col items-center justify-center px-5 text-center">
           <span className="empty-icon"><MessageMultiple size={20} /></span>
-          <h3>Pick a thread</h3>
-          <p>Select a post on the left to read its body, check the stats, and load the discussion.</p>
-        </div>
-      </aside>
+          <h3 className="text-base font-semibold text-foreground mb-1.5">Pick a thread</h3>
+          <p className="max-w-xs text-sm text-muted-foreground mb-0">
+            Select a post on the left to read its body, check the stats, and load the discussion.
+          </p>
+        </CardContent>
+      </Card>
     )
   }
 
   const postUrl = post.permalink || post.url
-  const isSample = demoMode || post.source === 'sample'
+  const isSample = post.source === 'sample'
 
   async function copyLink() {
     try {
@@ -58,123 +65,139 @@ export function PostDetail({
   }
 
   const ratio = post.upvoteRatio === null ? null : `${Math.round(post.upvoteRatio * 100)}%`
-  const age = relativeTime(post.createdAt)
 
   return (
-    <aside className="detail" aria-label="Thread detail">
-      <div className="detail-top">
-        <span className="detail-label">{isSample ? 'Sample thread' : 'Selected thread'}</span>
-        <div className="detail-actions-top">
-          <button className="icon-button" onClick={copyLink} aria-label="Copy Reddit link">
-            <Copy size={15} />
-          </button>
-          <a className="icon-button" href={post.permalink} target="_blank" rel="noreferrer" aria-label="Open on Reddit">
-            <ExternalLink size={15} />
-          </a>
-        </div>
-      </div>
-
-      <h2 className="detail-title">{post.title}</h2>
-
-      <div className="detail-meta">
-        <strong>{post.subreddit}</strong>
-        <span>·</span>
-        <span>u/{post.author}</span>
-        <span>·</span>
-        <span>{age}</span>
-        {post.flair && <span className="flair">{post.flair}</span>}
-        {post.over18 && <span className="flair">NSFW</span>}
-      </div>
-
-      <div className="detail-stats">
-        <div className="stat"><span>Upvotes</span><strong>{compactNumber(post.score)}</strong></div>
-        <div className="stat"><span>Comments</span><strong>{compactNumber(post.commentCount)}</strong></div>
-        <div className="stat"><span>Upvoted</span><strong>{ratio || '—'}</strong></div>
-        <div className="stat"><span>Read</span><strong>{post.selfText ? readingTime(post.selfText) : 'Link'}</strong></div>
-      </div>
-
-      <div className="detail-rule" />
-
-      <p className={`detail-body ${post.selfText ? '' : 'is-link'}`}>
-        {post.selfText
-          ? truncate(post.selfText, 1400)
-          : post.domain
-            ? `This is a link post to ${post.domain}. Open it on Reddit to read the source and the discussion.`
-            : 'This post has no body text. Open it on Reddit to read the full thread.'}
-      </p>
-
-      <div className="detail-cta">
-        <a className="primary-btn" href={post.permalink} target="_blank" rel="noreferrer">
-          Open on Reddit <ExternalLink size={14} />
-        </a>
-        <button
-          className={`secondary-btn ${saved ? 'is-saved' : ''}`}
-          onClick={onToggleSave}
-          aria-pressed={saved}
-        >
-          {saved ? <BookmarkFilled size={14} /> : <Bookmark size={14} />}
-          {saved ? 'Saved' : 'Save'}
-        </button>
-      </div>
-
-      <div className="detail-section">
-        <div className="comments-head">
-          <h3>Discussion</h3>
-          <span>{compactNumber(post.commentCount)} comments</span>
+    <Card className="detail-panel py-5" aria-label={`${post.subreddit} thread: ${post.title}`}>
+      <CardContent className="px-5">
+        <div className="detail-company">
+          <span className="score-mark score-mark-large" aria-label={`${post.score} upvotes`}>
+            {compactNumber(post.score)}
+          </span>
+          <div className="detail-company-text">
+            <strong>{post.subreddit}</strong>
+            <small>u/{post.author}</small>
+          </div>
+          <span className="detail-posted">{relativeTime(post.createdAt)}</span>
         </div>
 
-        {commentsError && (
-          <div className="banner banner-error" style={{ marginBottom: 8 }}>
-            <Shield size={13} />
-            <span>{commentsError}</span>
+        <h2 className="mb-2 text-xl font-bold leading-snug text-foreground">{post.title}</h2>
+
+        <div className="detail-meta">
+          {post.flair && <span className="flair">{post.flair}</span>}
+          {post.over18 && <Badge variant="secondary" className="rounded-[4px] flair-warn">NSFW</Badge>}
+          <span>{isSample ? 'Sample thread' : 'Public post'}</span>
+        </div>
+
+        <div className="detail-actions">
+          <Button asChild className="flex-1">
+            <a href={post.permalink} target="_blank" rel="noreferrer">
+              Open on Reddit <ExternalLink size={15} />
+            </a>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={copyLink}
+            aria-label="Copy Reddit link"
+          >
+            <Copy size={16} />
+          </Button>
+          <Button
+            type="button"
+            variant={saved ? 'secondary' : 'outline'}
+            size="icon"
+            className={saved ? 'border border-[#c5c7bf] text-foreground' : ''}
+            onClick={onToggleSave}
+            aria-label={saved ? 'Remove from saved threads' : 'Save thread'}
+            aria-pressed={saved}
+          >
+            {saved ? <BookmarkFilled size={16} /> : <Bookmark size={16} />}
+          </Button>
+        </div>
+
+        <div className="detail-stats">
+          <div className="stat"><span>Upvotes</span><strong>{compactNumber(post.score)}</strong></div>
+          <div className="stat"><span>Comments</span><strong>{compactNumber(post.commentCount)}</strong></div>
+          <div className="stat"><span>Upvoted</span><strong>{ratio || '-'}</strong></div>
+          <div className="stat"><span>Read</span><strong>{post.selfText ? readingTime(post.selfText) : 'Link'}</strong></div>
+        </div>
+
+        <Separator className="my-4" />
+
+        <div className="description-head">
+          <h3 className="about-heading">Post</h3>
+          {isSample && <span className="detail-loading"><Sparkles size={12} /> Sample content</span>}
+        </div>
+        <div className={`detail-body detail-scroll ${post.selfText ? '' : 'is-link'}`}>
+          {post.selfText ? (
+            <MarkdownContent content={truncate(post.selfText, 1400)} />
+          ) : (
+            <p className="m-0">
+              {post.domain
+                ? `This is a link post to ${post.domain}. Open it on Reddit to read the source and the discussion.`
+                : 'This post has no body text. Open it on Reddit to read the full thread.'}
+            </p>
+          )}
+        </div>
+
+        <Separator className="my-4" />
+
+        <div>
+          <div className="comments-head">
+            <h3>Discussion</h3>
+            <span>{compactNumber(post.commentCount)} comments</span>
           </div>
-        )}
 
-        {commentsLoading && (
-          <div className="detail-loading">
-            <Loader2Icon size={13} className="spin" /> Loading comments…
-          </div>
-        )}
+          {commentsError && (
+            <div className="banner banner-error compact">
+              <Shield size={13} />
+              <span>{commentsError}</span>
+            </div>
+          )}
 
-        {!commentsLoading && comments === null && (
-          <button className="secondary-btn" onClick={onLoadComments} style={{ width: '100%' }}>
-            <MessageMultiple size={14} />
-            {post.commentCount > 0 ? 'Load comments' : 'Check for comments'}
-          </button>
-        )}
+          {commentsLoading && (
+            <div className="detail-loading">
+              <Loader2Icon size={13} className="spin" /> Loading comments…
+            </div>
+          )}
 
-        {!commentsLoading && comments !== null && comments.length === 0 && (
-          <p className="detail-loading">No public comments were returned for this thread.</p>
-        )}
+          {!commentsLoading && comments === null && (
+            <Button variant="outline" className="w-full" onClick={onLoadComments}>
+              <MessageMultiple size={15} />
+              {post.commentCount > 0 ? 'Load comments' : 'Check for comments'}
+            </Button>
+          )}
 
-        {!commentsLoading && comments !== null && comments.length > 0 && (
-          <div className="comment-list">
-            {comments.slice(0, 12).map((comment) => (
-              <div key={comment.id} className={`comment depth-${comment.depth}`}>
-                <div className="comment-author">
-                  u/{comment.author}
-                  {comment.author === post.author && <span className="comment-op">OP</span>}
+          {!commentsLoading && comments !== null && comments.length === 0 && (
+            <p className="detail-loading mb-0">No public comments were returned for this thread.</p>
+          )}
+
+          {!commentsLoading && comments !== null && comments.length > 0 && (
+            <div className="comment-list">
+              {comments.slice(0, 12).map((comment) => (
+                <div key={comment.id} className={`comment depth-${comment.depth}`}>
+                  <div className="comment-author">
+                    u/{comment.author}
+                    {comment.author === post.author && <span className="comment-op">OP</span>}
+                  </div>
+                  <div className="comment-body">
+                    <MarkdownContent content={truncate(comment.body, 420)} />
+                  </div>
+                  <div className="comment-meta">
+                    {compactNumber(comment.score)} points · {relativeTime(comment.createdAt)}
+                  </div>
                 </div>
-                <p className="comment-body">{truncate(comment.body, 420)}</p>
-                <div className="comment-meta">
-                  {compactNumber(comment.score)} points · {relativeTime(comment.createdAt)}
+              ))}
+              {comments.length > 12 && (
+                <div className="comment-meta" style={{ paddingLeft: 10 }}>
+                  Showing the first 12 of {comments.length} comments.
                 </div>
-              </div>
-            ))}
-            {comments.length > 12 && (
-              <div className="comment-meta" style={{ paddingLeft: 9 }}>
-                Showing the first 12 of {comments.length} comments.
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {isSample && (
-        <p className="detail-loading" style={{ marginTop: 13 }}>
-          <Sparkles size={11} /> Sample content, not live Reddit data.
-        </p>
-      )}
-    </aside>
+              )}
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   )
 }

@@ -1,36 +1,32 @@
-import type { MouseEvent } from 'react'
-import { ArrowUpRight, Compass } from '@/components/icons'
+'use client'
+
+import Link from 'next/link'
+import { ArrowUpRight, Layers } from '@/components/icons'
 import { Button } from '@/components/ui/button'
-import { isPlainLeftClick, type PageRoute } from '@/lib/router'
+import type { PageRoute } from '@/lib/routes'
 
 type HeaderProps = {
-  onNavigate: (next: PageRoute) => void
+  onBeforeNavigate: (next: PageRoute) => void
 }
 
-export function Header({ onNavigate }: HeaderProps) {
-  function handleBrandClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (!isPlainLeftClick(event)) return
-    event.preventDefault()
-    onNavigate('/profile')
-  }
-
+export function Header({ onBeforeNavigate }: HeaderProps) {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <a
+        <Link
           href="/profile"
           className="brand-button"
-          onClick={handleBrandClick}
-          aria-label="Kit home"
+          onClick={() => onBeforeNavigate('/profile')}
+          aria-label="Job Finder home"
         >
-          <span className="brand-mark"><Compass size={17} strokeWidth={2} /></span>
-          <span>Kit</span>
-        </a>
+          <span className="brand-mark"><Layers size={16} /></span>
+          <span>Job Finder</span>
+        </Link>
 
         <div className="header-right">
           <span className="header-cta-note">Get free signup credit</span>
           <Button asChild size="sm">
-            <a href="https://monid.ai?fpr=paceui" target="_blank" rel="noreferrer">
+            <a href="https://kits.paceui.com/l/monid" target="_blank" rel="noreferrer">
               Monid.ai <ArrowUpRight size={15} />
             </a>
           </Button>

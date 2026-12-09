@@ -38,6 +38,19 @@ export function truncate(value: string, length: number): string {
   return `${value.slice(0, length).trimEnd()}…`
 }
 
+export function stripMarkdown(value: string): string {
+  return value
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s{0,3}>\s?/gm, '')
+    .replace(/(\*\*|__|\*|_|~~)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function readingTime(body: string): string {
   const words = body.trim().split(/\s+/).filter(Boolean).length
   if (words === 0) return 'Link post'

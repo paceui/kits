@@ -1,3 +1,5 @@
+'use client'
+
 import { BriefcaseBusiness, Loader2, MapPin, Search, X } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
